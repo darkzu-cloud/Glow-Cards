@@ -1,0 +1,143 @@
+/* Page setup */
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* Adding a subtle background pattern highlights the glass blur effect */
+    background-color: #0b0f19;
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(30, 41, 59, 0.5) 0, transparent 50%), 
+        radial-gradient(at 100% 100%, rgba(15, 23, 42, 0.8) 0, transparent 50%);
+    font-family: system-ui, sans-serif;
+    padding: 20px;
+}
+
+/* Layout Grid Configuration with 3D Perspective Scene */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    width: 100%;
+    max-width: 1000px;
+    perspective: 1000px;
+}
+
+/* The Card Frame */
+.glow-box {
+    --glow-radius: 350px;
+    --glow-color: rgba(99, 102, 241, 0.45); 
+    
+    position: relative;
+    height: 220px;
+    border-radius: 12px;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.03); /* Semi-transparent baseline border link */
+    
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rotate-x, 0deg)) rotateY(var(--rotate-y, 0deg));
+    transition: transform 0.1s ease-out, box-shadow 0.3s ease;
+}
+
+.glow-box:hover {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* The Mouse Tracking Border Effect */
+.glow-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: radial-gradient(
+        var(--glow-radius) circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+        var(--glow-color), 
+        transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 1;
+}
+
+/* The Masking Inside Body Layer (GLASSMORPHISM UPGRADE) */
+.content {
+    position: absolute;
+    inset: 1px; 
+    border-radius: 11px;
+    
+    /* Glassmorphism Formula: Semi-transparent fill + Blur filter */
+    background: rgba(15, 23, 42, 0.65); 
+    backdrop-filter: blur(12px); 
+    -webkit-backdrop-filter: blur(12px); /* Safari support */
+    
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px;
+    z-index: 2;
+    overflow: hidden; /* Clips the click ripple shape strictly inside the card */
+    
+    transform: translateZ(20px); 
+}
+
+/* Text Element Styling */
+.content h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.4rem;
+    color: #cbd5e1;
+    transition: color 0.4s ease; 
+}
+
+.content p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #64748b;
+    transition: color 0.4s ease;
+}
+
+/* Hover-only Text illumination layout mask */
+.content::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        var(--glow-radius) circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+        rgba(255, 255, 255, 0.12), 
+        transparent 50%
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 3; 
+    pointer-events: none;
+    mix-blend-mode: overlay; 
+}
+
+.glow-box:hover::before,
+.glow-box:hover .content::before {
+    opacity: 1;
+}
+
+.glow-box:hover .content h3 { color: #ffffff; }
+.glow-box:hover .content p { color: #94a3b8; }
+
+/* =================================================== */
+/* THE CLICK RIPPLE CLASS                              */
+/* =================================================== */
+.click-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25); /* Bright white transient pulse */
+    transform: translate(-50%, -50%) scale(0);
+    pointer-events: none; /* Keeps click mechanics fluid */
+    z-index: 4; /* Places ripple above standard background styles */
+    animation: ripple-expansion 0.6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes ripple-expansion {
+    to {
+        transform: translate(-50%, -50%) scale(4);
+        opacity: 0;
+    }
+}
